@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Pitch Coach</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./pitch-coach.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-lockup">
+          <div class="brand-mark">PC</div>
+          <div>
+            <p class="kicker">Founder rehearsal room</p>
+            <h1>AI Pitch Coach</h1>
+          </div>
+        </div>
+
+        <div class="setup-stack">
+          <label class="field">
+            <span>Gemini API key</span>
+            <input id="geminiKey" type="password" autocomplete="off" placeholder="AIza..." />
+          </label>
+
+          <label class="field">
+            <span>Gemini model</span>
+            <select id="geminiModel">
+              <option value="gemini-3.6-flash">Gemini 3.6 Flash</option>
+              <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+              <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>ElevenLabs API key</span>
+            <input id="elevenLabsKey" type="password" autocomplete="off" placeholder="sk_..." />
+          </label>
+
+          <label class="field">
+            <span>Voice ID</span>
+            <input id="voiceId" type="text" placeholder="Optional" />
+          </label>
+
+          <div class="button-row">
+            <button id="saveConfigButton" class="btn secondary" type="button">Save</button>
+            <button id="clearConfigButton" class="btn ghost" type="button">Clear</button>
+          </div>
+
+          <p id="configStatus" class="microcopy">Keys stay in this browser only.</p>
+        </div>
+
+        <details class="tech-drawer">
+          <summary>Behind the Brains</summary>
+          <div class="tech-list">
+            <section>
+              <span class="tech-icon">MIC</span>
+              <h2>Voice-to-JSON</h2>
+              <p>Speech recognition captures the pitch and turns it into structured input for analysis.</p>
+            </section>
+            <section>
+              <span class="tech-icon">AI</span>
+              <h2>Gemini Reasoning</h2>
+              <p>Gemini evaluates innovation, demand, execution risk, positioning, and next steps.</p>
+            </section>
+            <section>
+              <span class="tech-icon">VOX</span>
+              <h2>Voice Synthesis</h2>
+              <p>ElevenLabs reads the coaching summary aloud for a mentor-like demo moment.</p>
+            </section>
+          </div>
+          <blockquote>
+            "Scaling mentorship from 1-to-1 to 1-to-everyone. Every great idea deserves a chance to be heard."
+          </blockquote>
+        </details>
+      </aside>
+
+      <main class="workspace">
+        <section class="input-pane">
+          <div class="pane-heading">
+            <div>
+              <p class="kicker">Step 1</p>
+              <h2>Pitch your startup</h2>
+            </div>
+            <button id="recordButton" class="record-btn" type="button">
+              <span class="record-dot"></span>
+              <span id="recordButtonText">Record</span>
+            </button>
+          </div>
+
+          <div class="control-grid">
+            <label class="field">
+              <span>Investor mode</span>
+              <select id="investorMode">
+                <option value="supportive">Supportive Coach</option>
+                <option value="yc">YC Partner</option>
+                <option value="shark">Shark Tank Judge</option>
+                <option value="google">Google Ventures Partner</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Startup stage</span>
+              <select id="startupStage">
+                <option value="idea">Idea stage</option>
+                <option value="mvp">MVP stage</option>
+                <option value="growth">Growth stage</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field pitch-field">
+            <span>Startup pitch</span>
+            <textarea
+              id="pitchInput"
+              rows="10"
+              placeholder="Example: We help college students find internships by matching skills, projects, and recruiter needs with AI."
+            ></textarea>
+          </label>
+
+          <div class="button-row action-row">
+            <button id="analyzeButton" class="btn primary" type="button">Analyze pitch</button>
+            <button id="samplePitchButton" class="btn ghost" type="button">Sample</button>
+          </div>
+
+          <p id="recordingStatus" class="status-line">Ready when you are.</p>
+        </section>
+
+        <section class="output-pane">
+          <div class="pane-heading">
+            <div>
+              <p class="kicker">Step 2</p>
+              <h2>Investor readout</h2>
+            </div>
+            <button id="speakButton" class="btn secondary compact" type="button">Speak</button>
+          </div>
+
+          <div id="emptyState" class="empty-state">
+            <p>The coaching report appears here after analysis.</p>
+          </div>
+
+          <div id="loadingState" class="loading-state hidden">
+            <div class="loader"></div>
+            <p>Analyzing pitch quality, market pull, and execution risk...</p>
+          </div>
+
+          <div id="results" class="results hidden">
+            <div class="score-strip">
+              <div>
+                <span>Innovation</span>
+                <strong id="innovationScore">-</strong>
+              </div>
+              <div>
+                <span>Market</span>
+                <strong id="marketScore">-</strong>
+              </div>
+              <div>
+                <span>Difficulty</span>
+                <strong id="executionScore">-</strong>
+              </div>
+              <div class="overall-score">
+                <span>Overall</span>
+                <strong id="overallScore">-</strong>
+              </div>
+            </div>
+
+            <div class="verdict-band">
+              <span>Verdict</span>
+              <strong id="verdictText">-</strong>
+              <p id="coachSummary"></p>
+            </div>
+
+            <div class="analysis-grid">
+              <section>
+                <h3>Strengths</h3>
+                <ul id="strengthsList"></ul>
+              </section>
+              <section>
+                <h3>Risks</h3>
+                <ul id="weaknessesList"></ul>
+              </section>
+              <section>
+                <h3>Suggestions</h3>
+                <ul id="suggestionsList"></ul>
+              </section>
+            </div>
+
+            <section class="deeper-section">
+              <div class="pane-heading small">
+                <div>
+                  <p class="kicker">Step 3</p>
+                  <h2>Go deeper</h2>
+                </div>
+                <button id="generateFollowUpsButton" class="btn primary compact" type="button">
+                  Ask follow-ups
+                </button>
+              </div>
+
+              <div id="followUpQuestionsSection" class="follow-up-zone hidden">
+                <div class="question-stack">
+                  <label>
+                    <span id="followUpQuestionOne">Question 1</span>
+                    <textarea id="followUpAnswerOne" rows="3"></textarea>
+                  </label>
+                  <label>
+                    <span id="followUpQuestionTwo">Question 2</span>
+                    <textarea id="followUpAnswerTwo" rows="3"></textarea>
+                  </label>
+                  <label>
+                    <span id="followUpQuestionThree">Question 3</span>
+                    <textarea id="followUpAnswerThree" rows="3"></textarea>
+                  </label>
+                </div>
+
+                <div class="button-row action-row">
+                  <button id="analyzeDeeperButton" class="btn primary" type="button">
+                    Analyze deeper
+                  </button>
+                  <button id="rewritePitchButton" class="btn secondary" type="button">
+                    Rewrite pitch
+                  </button>
+                  <button id="speakDeeperButton" class="btn ghost" type="button">
+                    Speak deeper verdict
+                  </button>
+                </div>
+              </div>
+
+              <div id="deeperLoadingState" class="loading-state compact-loader hidden">
+                <div class="loader"></div>
+                <p>Running the second investor round...</p>
+              </div>
+
+              <div id="deeperResults" class="deep-results hidden">
+                <div class="verdict-band dark">
+                  <span>Revised verdict</span>
+                  <strong id="deeperVerdict">-</strong>
+                  <p id="deeperSummary"></p>
+                </div>
+
+                <div class="analysis-grid">
+                  <section>
+                    <h3>Biggest Risk</h3>
+                    <ul id="riskList"></ul>
+                  </section>
+                  <section>
+                    <h3>Go-To-Market</h3>
+                    <ul id="gtmList"></ul>
+                  </section>
+                  <section>
+                    <h3>Next Moves</h3>
+                    <ul id="nextMovesList"></ul>
+                  </section>
+                </div>
+              </div>
+
+              <div id="rewriteResults" class="rewrite-results hidden">
+                <section>
+                  <h3>30-second pitch</h3>
+                  <p id="shortPitch"></p>
+                </section>
+                <section>
+                  <h3>60-second pitch</h3>
+                  <p id="longPitch"></p>
+                </section>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./pitch-coach.js"></script>
+  </body>
+</html>
