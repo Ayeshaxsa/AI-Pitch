@@ -5,6 +5,9 @@ const STORAGE_KEYS = {
   elevenLabs: "pitch-coach-v2-elevenlabs-key",
   voiceId: "pitch-coach-v2-voice-id",
 };
+function closeApiNotice() {
+    document.getElementById("apiNotice").style.display = "none";
+}
 
 const el = {
   geminiKey: document.getElementById("geminiKey"),
